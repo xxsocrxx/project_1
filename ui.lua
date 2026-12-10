@@ -1,7 +1,20 @@
+--// AetherUI - Auto-chained dengan loading.lua
+--// Repo: https://github.com/xxsocrxx/project_1
 
---// AetherUI v1.0 - Modern Rayfield-Inspired Roblox UI Library (PC & Mobile Ready)
---// Fitur: Minimize -> Floating FPS & PING Pill, Close Up (Expand), Close, Dropdown Pop-up
+--// [1] Otomatis jalankan loading.lua terlebih dahulu
+pcall(function()
+	local Loader = loadstring(game:HttpGet("https://raw.githubusercontent.com/xxsocrxx/project_1/refs/heads/main/loading.lua"))()
+	if Loader and Loader.Play then
+		Loader:Play({
+			Title = "AETHER HUB",
+			Subtitle = "Modern PC & Mobile Interface",
+			Emblem = "A",
+			Duration = 3,
+		})
+	end
+end)
 
+--// [2] Setelah loading selesai, lanjut build UI
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
@@ -22,9 +35,6 @@ local function GetGuiParent()
 	return LocalPlayer:WaitForChild("PlayerGui")
 end
 
---// ==========================================
---// TEMA WARNA
---// ==========================================
 local Theme = {
 	Background = Color3.fromRGB(16, 17, 23),
 	Sidebar = Color3.fromRGB(21, 23, 31),
@@ -99,9 +109,6 @@ local function MakeDraggable(dragHandle, targetFrame, connections, onClickIfNoDr
 	end))
 end
 
---// ==========================================
---// CREATE WINDOW
---// ==========================================
 function AetherUI:CreateWindow(config)
 	config = config or {}
 	local TitleText = config.Name or "Aether Hub"
@@ -145,7 +152,6 @@ function AetherUI:CreateWindow(config)
 		table.insert(Connections, workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(UpdateResponsiveScale))
 	end
 
-	--// MAIN WINDOW
 	local WindowScale = Create("UIScale", { Scale = 0.92 })
 
 	local MainFrame = Create("Frame", {
@@ -216,7 +222,6 @@ function AetherUI:CreateWindow(config)
 		}),
 	})
 
-	--// CONTROLS: Minimize, Close Up (Expand), Close
 	local Controls = Create("Frame", {
 		Size = UDim2.fromOffset(108, 30),
 		AnchorPoint = Vector2.new(1, 0.5),
@@ -262,7 +267,7 @@ function AetherUI:CreateWindow(config)
 
 	MakeDraggable(Topbar, MainFrame, Connections)
 
-	--// FLOATING MINIMIZE PILL (FPS & PING)
+	--// FLOATING PILL (FPS & PING)
 	local PillScale = Create("UIScale", { Scale = 0 })
 
 	local FloatingPill = Create("Frame", {
@@ -354,7 +359,6 @@ function AetherUI:CreateWindow(config)
 		end
 	end))
 
-	--// LIVE FPS & PING
 	local frameCount = 0
 	local lastCheck = os.clock()
 
@@ -382,7 +386,7 @@ function AetherUI:CreateWindow(config)
 		end
 	end))
 
-	--// BODY: SIDEBAR & CONTENT
+	--// BODY
 	local Body = Create("Frame", {
 		Size = UDim2.new(1, 0, 1, -48),
 		Position = UDim2.fromOffset(0, 48),
@@ -420,7 +424,7 @@ function AetherUI:CreateWindow(config)
 		Parent = Body,
 	})
 
-	--// DROPDOWN POP-UP MODAL
+	--// DROPDOWN POP-UP
 	local PopupOverlay = Create("TextButton", {
 		Size = UDim2.fromScale(1, 1),
 		BackgroundColor3 = Color3.fromRGB(0, 0, 0),
@@ -589,14 +593,11 @@ function AetherUI:CreateWindow(config)
 		}),
 	})
 
-	--// WINDOW API
 	local Window = {}
 	local Tabs = {}
 	local ActiveTab = nil
 
-	function Window:Destroy()
-		DestroyUI()
-	end
+	function Window:Destroy() DestroyUI() end
 
 	function Window:Notify(cfg)
 		cfg = cfg or {}
@@ -994,5 +995,83 @@ function AetherUI:CreateWindow(config)
 
 	return Window
 end
+
+--// [3] ISI MENU UI KAMU (edit tab & fitur di bawah ini)
+local Window = AetherUI:CreateWindow({
+	Name = "Aether Hub",
+	Subtitle = "v1.0 • PC & Mobile",
+})
+
+local MainTab = Window:CreateTab("Main")
+local VisualTab = Window:CreateTab("Visuals")
+local SettingsTab = Window:CreateTab("Settings")
+
+MainTab:CreateSection("Character")
+
+MainTab:CreateToggle({
+	Name = "Auto Sprint",
+	Default = false,
+	Callback = function(val)
+		print("Auto Sprint:", val)
+	end,
+})
+
+MainTab:CreateSlider({
+	Name = "WalkSpeed",
+	Min = 16,
+	Max = 100,
+	Default = 16,
+	Suffix = " ws",
+	Callback = function(val)
+		local char = LocalPlayer.Character
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		if hum then hum.WalkSpeed = val end
+	end,
+})
+
+MainTab:CreateDropdown({
+	Name = "Mode Kamera",
+	Options = { "Classic", "Smooth Follow", "Cinematic", "First Person", "Free Cam" },
+	Default = "Classic",
+	Callback = function(selected)
+		Window:Notify({
+			Title = "Mode Dipilih",
+			Content = "Kamu memilih: " .. selected,
+			Duration = 2.5,
+		})
+	end,
+})
+
+MainTab:CreateButton({
+	Name = "Tes Notifikasi",
+	Callback = function()
+		Window:Notify({
+			Title = "Berhasil!",
+			Content = "Loading & UI tersambung mulus.",
+			Duration = 3,
+		})
+	end,
+})
+
+VisualTab:CreateSection("Display")
+VisualTab:CreateDropdown({
+	Name = "Kualitas Grafik",
+	Options = { "Low (Boost FPS)", "Balanced", "High", "Ultra" },
+	Default = "Balanced",
+	Callback = function(opt)
+		print("Grafik:", opt)
+	end,
+})
+
+SettingsTab:CreateSection("Info")
+SettingsTab:CreateButton({
+	Name = "Reset WalkSpeed",
+	Callback = function()
+		local char = LocalPlayer.Character
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		if hum then hum.WalkSpeed = 16 end
+		Window:Notify({ Title = "Reset", Content = "WalkSpeed kembali ke 16.", Duration = 2 })
+	end,
+})
 
 return AetherUI
