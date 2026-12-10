@@ -3,7 +3,7 @@
 
 --// [1] Otomatis jalankan loading.lua terlebih dahulu
 pcall(function()
-	local Loader = loadstring(game:HttpGet("https://raw.githubusercontent.com/xxsocrxx/project_1/refs/heads/main/loading.lua"))()
+	local Loader = loadstring(game:HttpGet("https://raw.githubusercontent.com/xxsocrxx/project_1/refs/heads/main/loading.lua?t=" .. os.time()))()
 	if Loader and Loader.Play then
 		Loader:Play({
 			Title = "AETHER HUB",
